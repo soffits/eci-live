@@ -7,28 +7,20 @@ export const PRESET_IDS: PresetId[] = ["general", "software", "math", "custom"];
 
 export const MIN_BENCHMARKS = [1, 2, 3, 4, 6, 8] as const;
 
-/** General: 4, the fit's own minimum for a model and the rank intervals' threshold, so a
- * variant with one or two results can't top the board. Domains and custom sets: 2, as on
- * Epoch's page, since a domain has only a handful of benchmarks. */
 export function defaultMinBenchmarks(preset: PresetId): number {
   return preset === "general" ? 4 : 2;
 }
 
 export interface Selection {
   preset: PresetId;
-  /** Benchmarks of a custom selection, by index-benchmark name. */
   custom: string[];
   minBenchmarks: number;
 }
 
 export interface PresetView {
-  /** Every variant scored on this selection, best first. Those with at least the minimum
-   * number of benchmarks are ranked 1..n; thinner ones have rank null. */
   rows: Row[];
   label: string;
-  /** Benchmarks the selection uses (empty for General: all of them). */
   benchmarks: string[];
-  /** Whether the scores have intervals (custom selections are point estimates). */
   intervals: boolean;
 }
 
@@ -63,9 +55,6 @@ export function presetOptions(site: SiteData, fit: FitData | null): PresetOption
   });
 }
 
-/** Best first; qualifying rows (eligibility.ts) numbered 1..n, the rest unranked. General is
- * the all-round board. A selection other than General has no rank intervals or change since
- * the last snapshot. */
 export function ranked(rows: Row[], min: number, general = false): Row[] {
   let place = 0;
   return [...rows]
@@ -88,7 +77,6 @@ export function ranked(rows: Row[], min: number, general = false): Row[] {
     });
 }
 
-/** Each variant's fit-input terms on `benchmarks`, keyed by model version. */
 export function customTerms(fit: FitData, benchmarks: string[]): Map<string, Term[]> {
   const wanted = new Set(benchmarks);
   const out = new Map<string, Term[]>();
@@ -103,12 +91,6 @@ export function customTerms(fit: FitData, benchmarks: string[]): Map<string, Ter
   return out;
 }
 
-/**
- * The rows the page shows for a selection. General is the index as published. Software
- * engineering and Math are the domain ECIs computed in CI, and a custom selection is scored
- * here with the same solver (point estimates). Every selection ranks only variants with at
- * least `minBenchmarks` of its benchmarks.
- */
 export function applyPreset(
   general: Row[],
   site: SiteData,

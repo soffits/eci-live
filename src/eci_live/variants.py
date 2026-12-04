@@ -1,11 +1,3 @@
-"""Model variants: each `model_version` of Epoch's model table as its own entry.
-
-eci-public aggregates every version of a model group into one entry (best score per
-benchmark). Here each version is kept apart by handing `prepare_benchmark_data` a model table
-in which every version is its own group, so normalisation, the date filter, supersession and
-the best-of-repeats aggregation are still Epoch's code.
-"""
-
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -25,11 +17,6 @@ from eci_live import domain, settings
 from eci_live.refit import Fit, lab_of, rank_stats, weights_of
 from eci_live.schema import ModelScore
 
-# Effort ranks, lowest first. A version id without a setting (UNRECORDED) ranks just above
-# "none". A thinking budget ("_16K") ranks above minimal and low (deliberately reduced
-# reasoning); thinking at an unrecorded level ("_unknown", "_thinking", usually the
-# provider's default) above the budgets; the provider's own medium and up above all of them
-# (Anthropic's "high" has no budget cap).
 NONE, UNRECORDED, BUDGET_BASE, THINKING = 0, 1, 10, 999
 NAMED = {
     "none": NONE,
@@ -45,10 +32,6 @@ NO_THINKING = re.compile(r"\(no thinking\)\s*$", re.IGNORECASE)
 
 
 def effort(version: str, display_name: str | None) -> tuple[str | None, int, bool]:
-    """(label, rank, pro) of a version's reasoning setting, from its id.
-
-    Higher rank means more reasoning effort (see the ranks above).
-    """
     match = SUFFIX.search(version)
     if match is None:
         if display_name and NO_THINKING.search(display_name):
@@ -67,15 +50,12 @@ def effort(version: str, display_name: str | None) -> tuple[str | None, int, boo
 
 
 def model_table(zip_path: Path) -> pd.DataFrame:
-    """Epoch's model table, one row per version (the newest row if a version repeats)."""
     table: pd.DataFrame = load_model_metadata(download_benchmark_data(zip_path))
     newest_first = table.sort_values("date", ascending=False, kind="stable")
     return newest_first.drop_duplicates("model_version").reset_index(drop=True)
 
 
 def fit_input(zip_path: Path, table: pd.DataFrame) -> pd.DataFrame:
-    """`prepare_benchmark_data` with every version as its own group, and no minimum count
-    (the page applies its own "min. benchmarks")."""
     own = table.assign(model_group=table["model_version"])
     data: pd.DataFrame = prepare_benchmark_data(
         zip_path, model_metadata=own, min_benchmarks_per_model=1
@@ -83,13 +63,10 @@ def fit_input(zip_path: Path, table: pd.DataFrame) -> pd.DataFrame:
     return data
 
 
-# Column of the variants' fit input naming the unrecorded-thinking version a borrowed row
-# came from (None for a variant's own results).
 BORROWED = "borrowed_from"
 
 
 def _linked(benchmarks: set[str], supersede: dict[str, str]) -> set[str]:
-    """`benchmarks` and every older or newer version of them (eci-public's supersession)."""
     linked = set(benchmarks)
     while True:
         more = {new for old, new in supersede.items() if old in linked} | {
@@ -101,14 +78,6 @@ def _linked(benchmarks: set[str], supersede: dict[str, str]) -> set[str]:
 
 
 def top_variants(data: pd.DataFrame, table: pd.DataFrame) -> dict[str, str]:
-    """Unrecorded-thinking version -> the sibling it is folded into.
-
-    In each model group, the top variant is the non-pro one with the highest effort rank
-    (then more benchmarks, a newer release, the version id), as the page prefers. When that
-    is a labelled effort, which ranks above thinking at an unrecorded level, the group's
-    non-pro unrecorded-thinking versions fold into it. Where an unrecorded one is itself the
-    top (beside thinking budgets or versions without a setting, or alone), nothing folds.
-    """
     meta = table.set_index("model_version")
     counts = data.groupby("Model")["benchmark"].nunique()
     groups: dict[str, list[str]] = {}
@@ -138,9 +107,6 @@ def top_variants(data: pd.DataFrame, table: pd.DataFrame) -> dict[str, str]:
 def fold_unrecorded(
     data: pd.DataFrame, table: pd.DataFrame, supersede: dict[str, str]
 ) -> tuple[pd.DataFrame, dict[str, str]]:
-    """The fit input with each folded unrecorded-thinking version's results moved to its top
-    variant (`top_variants`), only for benchmarks the top variant has no result of its own
-    (nor an older or newer version of one), marked in BORROWED; and the folded versions."""
     folded = top_variants(data, table)
     own = data[~data["Model"].isin(folded)].assign(**{BORROWED: None})
     borrowed = []
@@ -166,10 +132,9 @@ def fold_unrecorded(
 
 @dataclass(frozen=True)
 class Variants:
-    table: pd.DataFrame  # Epoch's model table, one row per version
-    data: pd.DataFrame  # the variants' fit input (`fit_input`, unrecorded thinking folded)
-    best: pd.Series  # (version, benchmark) -> 0-1 score
-    # Unrecorded-thinking version -> the top variant its results were folded into.
+    table: pd.DataFrame
+    data: pd.DataFrame
+    best: pd.Series
     folded: dict[str, str]
 
 
@@ -186,14 +151,11 @@ def load(zip_path: Path) -> Variants:
 
 
 def missing_areas(benchmarks: list[str], tags: dict[str, list[str]]) -> list[str]:
-    """The CORE_AREAS none of `benchmarks` is tagged with."""
     seen = {t for b in benchmarks for t in tags.get(b, [])}
     return [area for area, domains in settings.CORE_AREAS if not seen & set(domains)]
 
 
 def scores(fit: Fit, variants: Variants, tags: dict[str, list[str]] | None) -> list[ModelScore]:
-    """Every variant with at least one fitted benchmark, best first. `tags` are the hub's
-    domain tags per benchmark (None if unread: coverage unknown, nobody excluded for it)."""
     scored = domain.fixed_fit(
         fit, variants.best, None, domain.seed_for(0), settings.RESAMPLES_PER_DRAW
     )
@@ -255,7 +217,6 @@ def scores(fit: Fit, variants: Variants, tags: dict[str, list[str]] | None) -> l
 
 
 def _access(value: Any) -> str | None:
-    """Epoch writes "Unknown" where a field isn't recorded."""
     text = _text(value)
     return None if text == "Unknown" else text
 
@@ -268,8 +229,6 @@ def _text(value: Any) -> str | None:
 
 
 def names(table: pd.DataFrame, versions: list[str]) -> dict[str, str]:
-    """A unique display name per version: Epoch's display name, else the group's name; where
-    that clashes, the group plus the effort; where that still clashes, plus the version id."""
     rows = table.set_index("model_version")
     first: dict[str, str] = {}
     labelled: dict[str, str] = {}

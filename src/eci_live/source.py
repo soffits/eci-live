@@ -1,9 +1,3 @@
-"""Obtain the input zip and describe exactly what was used.
-
-Epoch's zip is the only data source for now. Another source would add its own
-fetcher here and hand its rows to `eci.prepare_benchmark_data(extra_scores=...)`.
-"""
-
 import hashlib
 import shutil
 from datetime import UTC, datetime
@@ -26,7 +20,6 @@ def _now() -> str:
 
 
 def download(url: str, dest: Path) -> InputInfo:
-    """Download `url` to `dest` and record its hash and download time."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     fetched_at = _now()
     with urlopen(url, timeout=120) as response, dest.open("wb") as out:
@@ -42,7 +35,6 @@ def download(url: str, dest: Path) -> InputInfo:
 
 
 def local(path: Path) -> InputInfo:
-    """Describe a zip already on disk (used to reproduce an archived snapshot)."""
     return InputInfo(
         url=path.resolve().as_uri(),
         sha256=sha256_of(path),

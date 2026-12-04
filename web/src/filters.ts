@@ -5,7 +5,6 @@ export type WeightsFilter = "all" | Weights;
 export interface Filters {
   weights: WeightsFilter;
   labs: string[];
-  /** Inclusive release-month range, as months since year 0. */
   months: [number, number];
 }
 

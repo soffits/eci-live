@@ -5,8 +5,6 @@ import { capability, type Term } from "./refit.ts";
 const terms = (rows: [number, number, number][]): Term[] =>
   rows.map(([perf, edi, slope]) => ({ perf, edi, slope }));
 
-// The same rows as tests/test_domain.py: Epoch's published fit on 2026-10-29 and the value
-// epoch.ai/eci showed (integers, the page's precision).
 const EPOCH_PAGE: [string, [number, number, number][], number][] = [
   [
     "Claude Opus 5.5",

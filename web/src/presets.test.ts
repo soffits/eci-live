@@ -57,7 +57,6 @@ test("General is the index as published; thin variants stay, unranked", () => {
       ["B", 2],
     ],
   );
-  // General keeps its rank intervals and change since the last snapshot.
   const a = view.rows[0];
   assert.ok(a?.tiedFirst && a.delta === 0.5);
   const loose = applyPreset(general, site, fit, {

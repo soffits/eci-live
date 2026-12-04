@@ -14,7 +14,6 @@ export function NewMark() {
   );
 }
 
-/** Marks a model the user added to the chart, with a button to take it off again. */
 export function AddedMark({ name, onRemove }: { name: string; onRemove: () => void }) {
   return (
     <Badge
@@ -31,11 +30,9 @@ export function AddedMark({ name, onRemove }: { name: string; onRemove: () => vo
   );
 }
 
-/** Marks a default variant shown because its model's higher-effort ones don't qualify. */
 export function FallbackMark({ skipped }: { skipped: Row[] }) {
   const top = skipped[0];
   if (!top) return null;
-  // Say the real reason (too few benchmarks or a missing area), from the shared rule.
   const coverageOnly = top.gaps.every((g) => g.startsWith("no "));
   const short =
     coverageOnly && top.missing_areas?.length
@@ -54,7 +51,6 @@ export function FallbackMark({ skipped }: { skipped: Row[] }) {
   );
 }
 
-/** Marks a variant drawn although it misses the board's requirement (eligibility.ts). */
 export function ProvisionalMark({ row }: { row: Row }) {
   return (
     <Tooltip label={provisionalReason(row)} multiline w={280}>
@@ -65,7 +61,6 @@ export function ProvisionalMark({ row }: { row: Row }) {
   );
 }
 
-/** "+N": the model's other variants, each one click from being added to the chart. */
 export function VariantsMenu({
   row,
   others,
@@ -74,7 +69,6 @@ export function VariantsMenu({
 }: {
   row: Row;
   others: Row[];
-  /** Names already on the chart. */
   shown: Set<string>;
   onAdd: (name: string) => void;
 }) {
@@ -114,7 +108,6 @@ export function VariantsMenu({
   );
 }
 
-/** Marks a result taken from a run at an unrecorded thinking setting (`version`). */
 export function BorrowedTag({ version }: { version: string }) {
   return (
     <Tooltip
@@ -129,7 +122,6 @@ export function BorrowedTag({ version }: { version: string }) {
   );
 }
 
-/** Marks a variant whose score includes borrowed results, with how many. */
 export function BorrowedMark({ row }: { row: Pick<Row, "borrowed" | "group"> }) {
   if (row.borrowed === 0) return null;
   return (
@@ -155,7 +147,6 @@ export function ModelBadges({ row }: { row: Row }) {
   );
 }
 
-/** On phones the "new" mark is a dot, so rows stay one line tall. */
 export function MarkDots({ row }: { row: Row }) {
   if (!row.isNew) return null;
   return (
@@ -167,7 +158,6 @@ export function MarkDots({ row }: { row: Row }) {
   );
 }
 
-/** Key entry for the phone mark. */
 export function MarkDotsKey() {
   return (
     <span>

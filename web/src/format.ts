@@ -10,7 +10,6 @@ export function formatDate(time: number | string | null): string {
   });
 }
 
-/** The interval, or why there is none: custom selections are point estimates. */
 export function formatCi(row: Row): string {
   if (row.ci_low === null || row.ci_high === null) return "point estimate";
   return `90% CI ${row.ci_low.toFixed(1)}–${row.ci_high.toFixed(1)}`;

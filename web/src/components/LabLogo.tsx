@@ -7,7 +7,6 @@ export function useLabColor(): (lab: string) => string {
   return (lab) => labStyle(lab, dark).color;
 }
 
-/** The lab's monochrome logo tinted in its colour, or its initial as a fallback. */
 export function LabLogo({ lab, size = 18 }: { lab: string; size?: number }) {
   const dark = useComputedColorScheme("light") === "dark";
   const { color, logo } = labStyle(lab, dark);

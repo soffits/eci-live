@@ -28,15 +28,12 @@ interface Point {
 }
 
 const NARROW_PX = 600;
-/** The y-axis starts near this quantile, so a few early outliers don't flatten the rest. */
 const Y_FLOOR_QUANTILE = 0.02;
-/** Room above the top model, as a share of the span, for its label. */
 const Y_HEADROOM = 0.08;
 const LABEL_GAP_PX = 6;
 const CHAR_PX = 6.4;
 const DAY_MS = 86_400_000;
 
-/** Points that set a new record along x, in x order: the frontier. */
 export function frontier<T extends { x: number; y: number }>(points: T[]): T[] {
   const records: T[] = [];
   for (const p of [...points].sort((a, b) => a.x - b.x || b.y - a.y)) {
@@ -60,7 +57,6 @@ function xAxisOf(view: View, points: Point[], narrow: boolean) {
   if (view === "time") {
     const first = new Date(lo).getUTCFullYear();
     const last = new Date(hi).getUTCFullYear();
-    // Gridlines every half year, labels on years; the axis ends at the next half-year line.
     const ticks: number[] = [];
     for (let y = first; y <= last + 1; y++) {
       for (const m of [0, 6]) {
@@ -81,7 +77,6 @@ function xAxisOf(view: View, points: Point[], narrow: boolean) {
     };
   }
   if (view === "compute") {
-    // Whole powers of ten, with room so no point sits on the frame.
     const first = Math.floor(lo - 0.15);
     const last = Math.ceil(hi + 0.15);
     const ticks = Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -101,8 +96,6 @@ function xAxisOf(view: View, points: Point[], narrow: boolean) {
   };
 }
 
-/** Names worth labelling: the frontier, or for domain vs general the leaders and the
- * models furthest off the diagonal. */
 function candidates(view: View, points: Point[], records: Point[]): Point[] {
   if (view !== "domain") return [...records].reverse();
   const top = [...points].sort((a, b) => b.y - a.y).slice(0, 4);
@@ -116,11 +109,6 @@ interface LabelProps {
   value?: unknown;
 }
 
-/**
- * The explore views: ECI against release date, training compute, or (for a domain
- * selection) the general ECI. Dots take the colour-by colour; on the time and compute views
- * the record-setting frontier is a stepped line of diamonds, named where labels don't collide.
- */
 export function ExploreChart({
   rows,
   view,
@@ -169,7 +157,6 @@ export function ExploreChart({
   const yMin = yTicks[0] ?? floor;
   const inRange = all.filter((p) => p.y >= yMin);
   const offScale = all.length - inRange.length;
-  // Provisional variants (picked although they miss the board's requirement) never set a record.
   const records = view === "domain" ? [] : frontier(inRange.filter((p) => !isProvisional(p.row)));
   const recordNames = new Set(records.map((p) => p.name));
   const dots = frontierOnly ? [] : inRange.filter((p) => !recordNames.has(p.name));
@@ -179,12 +166,9 @@ export function ExploreChart({
   const plotLeft = yWidth + margin.left;
   const plotRight = width - margin.right;
 
-  // Labels are placed in render order and skipped where they would overlap one already
-  // drawn or run off the plot.
   const wanted = new Set(candidates(view, inRange, records).map((p) => p.name));
   type Box = { x0: number; x1: number; y0: number; y1: number };
   const placed: Box[] = [];
-  // Recharts may render a label more than once; each name is decided once.
   const decided = new Map<string, Box | null>();
   const fontSize = narrow ? 10 : 11;
   const renderLabel = ({ x = 0, y = 0, value }: LabelProps) => {

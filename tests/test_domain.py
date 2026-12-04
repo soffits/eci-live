@@ -1,5 +1,3 @@
-"""Domain ECIs: the solver, the presets from hub tags, and fit.json."""
-
 from pathlib import Path
 
 import numpy as np
@@ -9,9 +7,6 @@ from eci import download_benchmark_data, load_benchmark_metadata
 from eci_live import detail, domain, fitdata, hub, refit, settings, source, variants
 from eci_live.schema import FitInfo, Snapshot
 
-# Rows of Epoch's own published fit (benchmark_data.zip, epoch_capabilities_index/, 2026-10-29):
-# a model's (0-1 score, edi, slope) on a preset's benchmarks, and the value epoch.ai/eci showed
-# for it that day (integers, the page's precision).
 EPOCH_PAGE = [
     (
         "Claude Opus 5.5",
@@ -128,7 +123,7 @@ def test_registry_is_read_without_running_it() -> None:
     assert entries["gamma_board"].domains == ("Mathematics",)
     assert entries["Delta"].hidden and not entries["eci"].percentage
     assert not entries["beta"].percentage
-    assert "x" not in entries  # a template with a substitution isn't a literal title
+    assert "x" not in entries
 
 
 def test_presets_follow_epochs_rule(synthetic_zip: Path) -> None:
@@ -138,10 +133,10 @@ def test_presets_follow_epochs_rule(synthetic_zip: Path) -> None:
         hub.registry_entries(REGISTRY), ["Alpha", "Beta", "Gamma", "Delta", "Winogrande"], metadata
     )
     by_name = {b["benchmark"]: b for b in tagged}
-    assert by_name["Gamma"]["hub_id"] == "gamma_board"  # matched by its source file
+    assert by_name["Gamma"]["hub_id"] == "gamma_board"
     assert by_name["Winogrande"]["hub_id"] is None
-    assert hub.in_domain(tagged, "Software engineering") == ["Alpha"]  # Beta isn't a percentage
-    assert hub.in_domain(tagged, "Mathematics") == ["Gamma"]  # Delta is hidden on the hub
+    assert hub.in_domain(tagged, "Software engineering") == ["Alpha"]
+    assert hub.in_domain(tagged, "Mathematics") == ["Gamma"]
 
 
 def test_fit_json_has_the_variant_input_and_model_facts(

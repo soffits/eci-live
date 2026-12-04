@@ -15,6 +15,7 @@ It uses Epoch AI's open benchmark data and Epoch's Capabilities Index (ECI) meth
 - Versions follow semver, and the bump comes from the commit types since the last tag, not from feel: below 1.0, `feat` or a breaking change (`!` / `BREAKING CHANGE`) is a minor bump and `fix`/`perf` a patch; from 1.0, breaking is major, `feat` minor, `fix` patch; docs/ci/chore/test alone need no release.
 - Public author name is Sakina; `soffits` is only the account handle.
 - Prefer maintained UI components and libraries over hand-written equivalents. Keep code small, typed, and free of dead code.
+- No comments in code. Names and structure explain it; keep one only when the code cannot be understood without it, or a file header must carry it (licence, tool directive, shebang). Never add a comment that restates a line, narrates a change or describes the setup.
 
 ## Layout
 

@@ -11,7 +11,6 @@
   min-width: 0;
 }
 
-/* Centre the slider on the same line as the other controls. */
 .sliderBox {
   display: flex;
   align-items: center;

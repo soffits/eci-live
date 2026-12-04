@@ -1,10 +1,3 @@
-"""Domain tags from Epoch's benchmark hub, the source Epoch's ECI page uses for its presets.
-
-The tags aren't in the zip or in any data file; the hub publishes them in the benchmark
-registry module its ECI page loads. That module is found by following the page's script
-imports and read with a JavaScript parser, never executed.
-"""
-
 import re
 from collections import deque
 from dataclasses import dataclass
@@ -20,14 +13,13 @@ from tree_sitter import Language, Node, Parser
 from eci_live import source
 from eci_live.schema import DomainBenchmark, InputInfo
 
-# The registry holds about a hundred benchmarks; anything much smaller is another module.
 MIN_ENTRIES = 20
 MAX_MODULES = 80
 COMPONENT_URL = re.compile(r'component-url="([^"]+)"')
 
 
 class HubError(RuntimeError):
-    """The benchmark registry couldn't be found or read."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -56,8 +48,6 @@ def _text(src: bytes, node: Node) -> str:
 
 
 def _literal(src: bytes, node: Node) -> Any:
-    """The value of a string, template without substitutions, string array or boolean
-    literal (including minified `!0` / `!1`); None for anything else."""
     if node.type in ("string", "template_string"):
         if any(c.type == "template_substitution" for c in node.named_children):
             return None
@@ -74,7 +64,6 @@ def _literal(src: bytes, node: Node) -> Any:
 
 
 def registry_entries(src: bytes) -> list[HubBenchmark]:
-    """Every object literal shaped like a registry entry (`id`, `title`, `slug`)."""
     tree = _PARSER.parse(src)
     entries: list[HubBenchmark] = []
     stack = [tree.root_node]
@@ -115,8 +104,6 @@ def _imports(src: bytes) -> list[str]:
 
 
 def find_registry(page_url: str) -> tuple[str, bytes]:
-    """(URL, body) of the registry module: breadth-first through the page's island
-    scripts and their static imports on the same host, modules named like benchmarks first."""
     html = _get(page_url).decode()
     host = urlparse(page_url).netloc
     queue = deque(urljoin(page_url, u) for u in COMPONENT_URL.findall(html))
@@ -136,7 +123,6 @@ def find_registry(page_url: str) -> tuple[str, bytes]:
 
 
 def fetch(page_url: str, dest: Path) -> tuple[InputInfo, list[HubBenchmark]]:
-    """Find the registry, keep a copy at `dest`, and describe it like any input."""
     module_url, body = find_registry(page_url)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(body)
@@ -152,8 +138,6 @@ def _key(name: str) -> str:
 def match(
     entries: list[HubBenchmark], index: list[str], metadata: pd.DataFrame
 ) -> list[DomainBenchmark]:
-    """Each index benchmark's hub entry, matched as Epoch's page does (id or title, case and
-    punctuation ignored), else by the zip's source file name (`gso_external.csv` -> `gso`)."""
     by_name: dict[str, HubBenchmark] = {}
     by_id: dict[str, HubBenchmark] = {}
     for e in entries:
@@ -182,8 +166,6 @@ def match(
 
 
 def in_domain(benchmarks: list[DomainBenchmark], domain: str) -> list[str]:
-    """Epoch's preset rule: tagged with the domain, scored as a percentage, and listed on
-    the hub (retired versions, such as FrontierMath v1, are hidden there)."""
     return [
         b["benchmark"]
         for b in benchmarks

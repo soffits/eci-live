@@ -10,7 +10,6 @@ export const COLOR_BY: { value: ColorBy; label: string }[] = [
 
 const OTHER_COUNTRY = "Other or not recorded";
 
-/** A model's country: the first listed organisation's. */
 export function countryOf(row: Row): string {
   const first = row.country?.split(",")[0]?.trim();
   return first && first in COUNTRY_COLORS ? first : OTHER_COUNTRY;
@@ -23,14 +22,12 @@ export interface KeyEntry {
   color: string;
 }
 
-/** Colour of a row under the country or access colouring (labs use their own colours). */
 export function groupColor(row: Row, by: Exclude<ColorBy, "lab">): string {
   if (by === "access") return shade(ACCESS_COLORS[row.weights]);
   const country = countryOf(row);
   return shade(COUNTRY_COLORS[country] ?? "gray");
 }
 
-/** The key for country or access colouring, listing only groups present in `rows`. */
 export function groupKey(rows: Row[], by: Exclude<ColorBy, "lab">): KeyEntry[] {
   if (by === "access") {
     return (Object.keys(ACCESS_COLORS) as (keyof typeof ACCESS_COLORS)[])

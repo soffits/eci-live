@@ -18,20 +18,15 @@ import {
 import { ModelLink, useModelNav } from "./ModelLink";
 
 const ROW_HEIGHT = 34;
-/** On phones each row is two lines: name and value above, capsule below at full width. */
 const STACKED_ROW_HEIGHT = 56;
 const STACKED_NAME_HEIGHT = 28;
-/** Centre of the capsule below the name, leaving a clear gap before the next row. */
 const STACKED_CAPSULE_Y = 40;
 const STACKED_BELOW_PX = 720;
-/** The score column right of the plot, so numbers line up and no gridline crosses them. */
 const VALUE_COLUMN = 64;
 const STACKED_SIDE = 14;
 const AXIS_HEIGHT = 24;
-/** A bottom axis too once the chart is taller than this many rows. */
 const BOTTOM_AXIS_ROWS = 10;
 const NAME_PX = 7.4;
-/** Rank, logo and gaps before the name. */
 const LABEL_CHROME = 84;
 const BADGE_PX = 96;
 const MENU_PX = 40;
@@ -55,7 +50,6 @@ interface AreaProps {
   height?: number;
 }
 
-/** Wide enough for the longest name and its marks, so no dead gutter before the plot. */
 function labelWidthFor(
   rows: Row[],
   added: Set<string>,
@@ -75,12 +69,6 @@ function labelWidthFor(
   return Math.min(420, Math.max(220, LABEL_CHROME + widest));
 }
 
-/**
- * Top models as 90% confidence-interval capsules with a dot at the point estimate. Capsules
- * don't imply a zero, so the truncated axis is honest. Scores sit in their own column on the
- * right. Each row can open its model's other variants ("+N") to add them. Provisional rows
- * (added although they miss the board's requirement) are dashed and hollow, numbered "~".
- */
 export function Leaderboard({
   rows,
   added = new Set(),
@@ -91,12 +79,9 @@ export function Leaderboard({
   axisLabel = "ECI",
 }: {
   rows: Row[];
-  /** Models the user added; they get a removable "added" mark. */
   added?: Set<string>;
   onRemove?: (name: string) => void;
-  /** Default variants shown in place of thinner higher-effort ones, with those. */
   skipped?: Map<string, Row[]>;
-  /** A row's other variants, for its "+N" menu. */
   othersOf?: (row: Row) => Row[];
   onAdd?: (name: string) => void;
   axisLabel?: string;
@@ -121,8 +106,6 @@ export function Leaderboard({
   const chartHeight = rows.length * rowHeight + AXIS_HEIGHT * (bottomAxis ? 2 : 1) + 8;
   const plotWidth = width - labelWidth - (stacked ? STACKED_SIDE : VALUE_COLUMN);
 
-  // Rows are numbered by their place among this chart's qualifying rows, so hidden or
-  // filtered-out models don't leave holes; the rank among every model is in the table.
   const qualifying = rows.filter((r) => !isProvisional(r));
   const placeOf = (row: Row): string =>
     isProvisional(row) ? "~" : row.tiedFirst ? "=1" : String(qualifying.indexOf(row) + 1);
@@ -212,7 +195,6 @@ export function Leaderboard({
     );
   };
 
-  // The tie band runs across the whole row, from the rank to the score.
   const renderTieBand = ({ y = 0, height = 0 }: AreaProps) => (
     <g>
       <rect x={0} y={y} width={width} height={height} rx={10} fill="var(--eci-tie-band)" />
@@ -246,7 +228,6 @@ export function Leaderboard({
             left: 0,
           }}
         >
-          {/* On phones, dash the gridlines with the row period so they skip the name lines. */}
           <CartesianGrid
             xAxisId="top"
             horizontal={false}
@@ -286,7 +267,6 @@ export function Leaderboard({
             cursor="pointer"
             onClick={(bar) => bar.payload && open((bar.payload as Row).name)}
           />
-          {/* The same scale repeated under a long chart, drawn from the axis domain. */}
           {bottomAxis &&
             ticks.map((t) => (
               <text
@@ -320,16 +300,13 @@ export function Leaderboard({
   );
 }
 
-/** How to read the leaderboard. */
 export function LeaderboardKey({
   intervals = true,
   dots = false,
   tie = true,
 }: {
   intervals?: boolean;
-  /** Whether any row is tied for #1 (only the general index has rank intervals). */
   tie?: boolean;
-  /** Phones mark new models with dots; explain them. */
   dots?: boolean;
 }) {
   return (

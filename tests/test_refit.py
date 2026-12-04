@@ -1,5 +1,3 @@
-"""The chunked, parallel bootstrap: deterministic, and only eci-public's own fit inside."""
-
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +24,6 @@ def test_chunk_seeds_are_stable_and_distinct() -> None:
 
 @pytest.fixture(scope="module")
 def fits(synthetic_zip: Path) -> tuple[refit.Fit, refit.Fit]:
-    """The same input fit in-process and across two worker processes."""
     return refit.fit(synthetic_zip, 8, workers=1), refit.fit(synthetic_zip, 8, workers=2)
 
 

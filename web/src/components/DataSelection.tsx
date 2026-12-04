@@ -21,7 +21,6 @@ import {
 import { DROPDOWN } from "../theme";
 import classes from "./DataSelection.module.css";
 
-/** Custom-selection options grouped by each benchmark's first domain tag. */
 function benchmarkGroups(fit: FitData): { group: string; items: string[] }[] {
   const groups = new Map<string, string[]>();
   for (const b of fit.benchmarks) {
@@ -75,7 +74,6 @@ function Note({
   );
 }
 
-/** Which scores the page shows: General, a domain or a custom set. */
 export function DataSelection({
   site,
   fit,

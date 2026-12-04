@@ -129,7 +129,6 @@ function Headline({ row, site }: { row: Row; site: SiteData }) {
   );
 }
 
-/** Every variant of this model, this one highlighted, each linking to its page. */
 function Variants({ row, variants }: { row: Row; variants: Row[] }) {
   return (
     <Table.ScrollContainer minWidth={420}>
@@ -230,7 +229,6 @@ function Facts({ row, detail, site }: { row: Row; detail: ModelDetail; site: Sit
   );
 }
 
-/** Shown instead of the history chart until there are two snapshots to draw. */
 function HistoryNote({ detail }: { detail: ModelDetail }) {
   const only = detail.history[0];
   return (
@@ -242,7 +240,6 @@ function HistoryNote({ detail }: { detail: ModelDetail }) {
   );
 }
 
-/** A snapshot's time: the date, plus the hour when several snapshots share a day. */
 function snapshotLabel(time: number, sameDay: boolean): string {
   const day = formatDate(time);
   return sameDay
@@ -341,10 +338,7 @@ function FitTooltip({ active, payload }: { active?: boolean; payload?: { payload
   );
 }
 
-/** Every fitted benchmark against the one logistic curve they all share. */
 function FitChart({ points }: { points: FitPoint[] }) {
-  // The curve's own units: slope × (ECI − difficulty). The view spans the data (and 0),
-  // with a little room so no dot sits on the frame.
   const xs = points.map((p) => p.x);
   const lo = Math.floor(Math.min(0, ...xs) - 0.6);
   const hi = Math.ceil(Math.max(0, ...xs) + 0.6);
@@ -442,7 +436,6 @@ function pp(points: number): string {
   return `${points > 0 ? "+" : points < 0 ? "−" : "±"}${Math.abs(points)} pts`;
 }
 
-/** Actual minus predicted as a bar from a centre line, in percentage points. */
 function PullBar({ points }: { points: number }) {
   const width = Math.min(Math.abs(points), 25) * 2;
   return (
@@ -586,13 +579,11 @@ function BenchmarkName({ name, borrowedFrom }: { name: string; borrowedFrom: str
   );
 }
 
-/** Raw scores and errors get decimals by the size of the scores in their table. */
 function ResultsTable({ results, detail }: { results: BenchmarkResult[]; detail: ModelDetail }) {
   const scale = (r: BenchmarkResult) => {
     const same = results.filter((x) => x.benchmark === r.benchmark).map((x) => Math.abs(x.score));
     return Math.max(...same, Math.abs(r.score));
   };
-  // Columns are decided over all of the model's results, so every table lines up.
   const hasStderr = detail.results.some((r) => r.stderr !== null);
   const hasRun = detail.results.some((r) => r.run_at !== null);
   const hasFit = detail.results.some((r) => r.normalized !== null);
@@ -812,7 +803,6 @@ function Body({
   );
 }
 
-/** One model variant: its facts, its siblings, its scores, and how its ECI was computed. */
 export function ModelPage({
   row,
   slug,
@@ -824,7 +814,6 @@ export function ModelPage({
   row: Row;
   slug: string;
   site: SiteData;
-  /** Every variant of the model, this one included, in default order. */
   variants: Row[];
   backHref: string;
   onBack: () => void;

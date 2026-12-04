@@ -1,6 +1,5 @@
 import type { Row } from "./data.ts";
 
-/** A minimal scored variant for tests; its own model group unless `extra` says otherwise. */
 export function row(
   name: string,
   lab: string,

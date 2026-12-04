@@ -1,5 +1,3 @@
-"""A thin layer over Epoch's `eci` package: the group-level fit and its bootstrap."""
-
 import os
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
@@ -23,28 +21,22 @@ CLOSED_ACCESS = frozenset({"API access", "Hosted access (no API)", "Unreleased"}
 
 @dataclass(frozen=True)
 class Fit:
-    """One run of the pinned fit: its input, the central estimates and the bootstrap."""
-
-    data: pd.DataFrame  # the fit's input, from `prepare_benchmark_data`
-    eci: pd.DataFrame  # central model scores (eci-public's `eci_df`)
-    edi: pd.DataFrame  # central benchmark difficulty and slope (eci-public's `edi_df`)
-    draws: np.ndarray | None  # bootstrap ECIs, one row per refit, columns in `names` order
+    data: pd.DataFrame
+    eci: pd.DataFrame
+    edi: pd.DataFrame
+    draws: np.ndarray | None
     names: list[str]
-    # Bootstrap benchmark difficulty and slope (ECI scale), one row per refit, columns in
-    # `benchmarks` order; the domain ECIs' intervals start from these.
     edi_draws: np.ndarray | None = None
     slope_draws: np.ndarray | None = None
     benchmarks: tuple[str, ...] = ()
 
 
 def chunk_sizes(samples: int, chunks: int) -> list[int]:
-    """Split `samples` refits into at most `chunks` near-equal, non-empty chunks."""
     base, extra = divmod(samples, chunks)
     return [size for i in range(chunks) if (size := base + (i < extra)) > 0]
 
 
 def chunk_seeds(seed: int, chunks: int) -> list[int]:
-    """Independent, reproducible seeds for each chunk, derived from the one configured seed."""
     return [int(s.generate_state(1)[0]) for s in np.random.SeedSequence(seed).spawn(chunks)]
 
 
@@ -53,9 +45,6 @@ BLAS_THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THR
 
 @contextmanager
 def _one_blas_thread_in_children() -> Iterator[None]:
-    """Spawned workers read these at start-up; the parent's BLAS is already set up. A
-    refit is sparse, interpreter-bound work, so extra BLAS threads per worker would only
-    oversubscribe the cores the workers already fill."""
     saved = {name: os.environ.get(name) for name in BLAS_THREAD_VARIABLES}
     os.environ.update(dict.fromkeys(BLAS_THREAD_VARIABLES, "1"))
     try:
@@ -69,7 +58,6 @@ def _one_blas_thread_in_children() -> Iterator[None]:
 
 
 def _chunk(data: pd.DataFrame, size: int, seed: int) -> tuple[pd.DataFrame, pd.DataFrame, Any]:
-    """One call of eci-public's own fit with `size` bootstrap refits."""
     eci_df, edi_df, draws = fit_eci_model(
         data, bootstrap_samples=size, bootstrap_seed=seed, ci_level=settings.CI_LEVEL
     )
@@ -77,13 +65,6 @@ def _chunk(data: pd.DataFrame, size: int, seed: int) -> tuple[pd.DataFrame, pd.D
 
 
 def fit(zip_path: Path, bootstrap_samples: int, workers: int | None = None) -> Fit:
-    """Run the pinned fit, with the bootstrap split into BOOTSTRAP_CHUNKS seeded chunks.
-
-    eci-public refits serially on one core; the chunks are independent calls of its public
-    `fit_eci_model`, run in parallel processes. The chunk count and seeds are fixed, so
-    the draws depend only on the input and the seed, not on how many cores ran them.
-    Every chunk's central fit is the same deterministic fit; chunk 0's is used.
-    """
     data = prepare_benchmark_data(zip_path)
     sizes = chunk_sizes(bootstrap_samples, settings.BOOTSTRAP_CHUNKS)
     if not sizes:
@@ -124,13 +105,11 @@ def fit(zip_path: Path, bootstrap_samples: int, workers: int | None = None) -> F
 
 
 def fit_scores(result: Fit) -> pd.DataFrame:
-    """One row per model, indexed by Epoch's model name: ECI, its interval, rank stats."""
     per_model = result.data.groupby("Model").agg(
         benchmarks=("benchmark", "nunique"), date=("date", "max")
     )
     scores = result.eci.set_index("Model")[["eci"]]
     if result.draws is not None:
-        # The same quantile interval eci-public reports; anchors are fixed, not estimated.
         tail = (1 - settings.CI_LEVEL) / 2
         low, high = np.quantile(result.draws, [tail, 1 - tail], axis=0)
         ci = pd.DataFrame(
@@ -143,8 +122,6 @@ def fit_scores(result: Fit) -> pd.DataFrame:
 
 
 def rank_stats(eci_draws: np.ndarray, names: list[str]) -> pd.DataFrame:
-    """Rank uncertainty from the bootstrap: each model's CI_LEVEL rank interval and
-    the share of refits in which it ranks first."""
     ranks = (-eci_draws).argsort(axis=1).argsort(axis=1) + 1
     tail = (1 - settings.CI_LEVEL) / 2
     low, high = np.quantile(ranks, [tail, 1 - tail], axis=0)
@@ -171,8 +148,6 @@ def lab_of(organization: str | None) -> str:
 
 
 def group_scores(result: Fit) -> list[GroupScore]:
-    """The group-level fit as published in the snapshot: it sets the scale and the
-    benchmark parameters every variant is scored with."""
     frame = fit_scores(result).sort_values("eci", ascending=False)
     return [
         GroupScore(

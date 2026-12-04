@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { legendEntries } from "./legend.ts";
 
-// A palette shaped like config.ts: a few own colours, one shared by two names, and a grey
-// fallback for every other lab (including "Unknown").
 const OWN: Record<string, string> = {
   OpenAI: "#10A37F",
   Anthropic: "#D97757",

@@ -1,5 +1,3 @@
-"""Entry point: `eci-live` runs the whole pipeline, locally and in CI alike."""
-
 import argparse
 import sys
 from pathlib import Path
@@ -74,8 +72,6 @@ def _warn(title: str, error: Exception) -> None:
 def _hub(
     result: refit.Fit, zip_path: Path, snap_id: str, work_dir: Path
 ) -> tuple[InputInfo, list[DomainBenchmark]] | None:
-    """The hub's domain tags for the index benchmarks; None (with a warning) if the hub
-    can't be read, so the index still publishes (without domains or coverage)."""
     try:
         module, entries = hub.fetch(settings.HUB_PAGE_URL, work_dir / settings.HUB_ASSET)
     except (hub.HubError, URLError, OSError) as error:
@@ -92,7 +88,6 @@ def _domains(
     module: InputInfo,
     tagged: list[DomainBenchmark],
 ) -> Domains:
-    """Software engineering and Math ECIs per variant from the hub's domain tags."""
     presets = []
     for i, (preset_id, label, tag) in enumerate(settings.DOMAIN_PRESETS):
         chosen = hub.in_domain(tagged, tag)
@@ -173,8 +168,6 @@ def _summary(snap: Snapshot) -> str:
 
 
 def _latest_input(zip_path: Path, sha256: str, latest: Snapshot, work_dir: Path) -> Path:
-    """The latest snapshot's own input zip: today's download if it is that file, else
-    the copy archived with the snapshot."""
     if sha256 == latest["input"]["sha256"]:
         return zip_path
     url = latest["input"]["archive_url"]
@@ -217,8 +210,6 @@ def main(argv: list[str] | None = None) -> int:
 
     latest_zip = _latest_input(zip_path, info["sha256"], snapshots[-1], args.work_dir)
     try:
-        # The fit runs once per job: a new snapshot's fit is reused; otherwise only the
-        # deterministic central fit runs, to rebuild the latest snapshot's details.
         if fitted is None or latest_zip != zip_path:
             fitted = refit.fit(latest_zip, bootstrap_samples=0), variants.load(latest_zip)
         result, found = fitted

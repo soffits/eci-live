@@ -1,6 +1,3 @@
-// The single place where the look is defined: Mantine theme, component defaults and
-// CSS variables. Components and CSS modules read `--mantine-*` and `--eci-*` variables
-// from here instead of overriding library internals.
 import {
   ActionIcon,
   Anchor,
@@ -27,10 +24,8 @@ import {
 
 const font = "'Geist Variable', ui-sans-serif, system-ui, sans-serif";
 
-/** Marks interface chrome as not selectable; the rule lives in global.css. */
 const chrome = "chrome";
 
-// A raised surface with its own border: on the dark theme a shadow alone barely shows.
 const FLOATING = {
   background: "var(--eci-floating)",
   borderColor: "var(--eci-floating-border)",
@@ -46,10 +41,7 @@ export const theme = createTheme({
   defaultRadius: "md",
   cursorType: "pointer",
   components: {
-    // Links take the size of the text around them.
-    // Links are underlined, so small ones stand out from text by more than their colour.
     Anchor: Anchor.extend({ defaultProps: { inherit: true, underline: "always" } }),
-    // One badge look everywhere: sentence case, a light fill and a matching hairline border.
     Badge: Badge.extend({
       defaultProps: { radius: "xl", variant: "light", tt: "none", fw: 600 },
       classNames: { root: chrome },
@@ -62,7 +54,6 @@ export const theme = createTheme({
     ActionIcon: ActionIcon.extend({ defaultProps: { radius: "xl" } }),
     Tooltip: Tooltip.extend({ defaultProps: { withArrow: true }, classNames: { tooltip: chrome } }),
     TextInput: TextInput.extend({ defaultProps: { radius: "xl" } }),
-    // Dropdowns float above the cards they open over: a clear shadow keeps them apart.
     MultiSelect: MultiSelect.extend({ defaultProps: { radius: "xl", comboboxProps: DROPDOWN } }),
     Select: Select.extend({ defaultProps: { comboboxProps: DROPDOWN } }),
     Menu: Menu.extend({
@@ -70,7 +61,6 @@ export const theme = createTheme({
       styles: { dropdown: FLOATING },
     }),
     Combobox: Combobox.extend({ styles: { dropdown: FLOATING } }),
-    // The selected item is filled in the primary colour, readable on light and dark tracks.
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { radius: "xl", color: "violet", withItemsBorders: false },
       classNames: { root: chrome },
@@ -78,12 +68,9 @@ export const theme = createTheme({
     Switch: Switch.extend({ classNames: { root: chrome } }),
     Spoiler: Spoiler.extend({ classNames: { control: chrome } }),
     Pill: Pill.extend({ classNames: { root: chrome } }),
-    // Typing and selecting inside a field still works: an editable element's
-    // `user-select: auto` computes to `contain`. The field just stays out of page selections.
     Input: Input.extend({ classNames: { wrapper: chrome } }),
     Progress: Progress.extend({ classNames: { label: chrome } }),
     RangeSlider: RangeSlider.extend({ classNames: { label: chrome, markLabel: chrome } }),
-    // `size="sheet"` resolves to --drawer-size-sheet below: a bottom sheet as tall as its content.
     Drawer: Drawer.extend({ defaultProps: { radius: "lg" } }),
   },
 });

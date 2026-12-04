@@ -1,5 +1,3 @@
-"""Variant scores: each model version scored with the group-level fit's parameters."""
-
 from pathlib import Path
 
 import numpy as np
@@ -73,11 +71,9 @@ def test_group_level_fit_is_eci_publics_own(synthetic_zip: Path, central: refit.
 def test_variant_input_is_epochs_preparation_per_version(
     central: refit.Fit, found: variants.Variants
 ) -> None:
-    # Twin's group row on Alpha is the better of its two versions; each variant keeps its own.
     group = central.data.set_index(["Model", "benchmark"])["performance"]
     assert found.best[("twin", "Alpha")] == group[("Twin", "Alpha")]
     assert found.best[("twin-mini", "Alpha")] < group[("Twin", "Alpha")]
-    # Supersession and normalisation are eci-public's: Model A's Old Bench is replaced.
     assert ("model-a", "Old Bench") not in found.best.index
     assert ("model-c", "Old Bench") in found.best.index
 
@@ -109,7 +105,6 @@ def test_a_group_with_one_variant_keeps_its_score(
 ) -> None:
     groups = central.eci.set_index("Model")["eci"]
     scores = variants.scores(central, found, None)
-    # (Fold's group fit has the unknown version's better Alpha; its top variant keeps its own.)
     single = [
         m
         for m in scores
@@ -117,8 +112,6 @@ def test_a_group_with_one_variant_keeps_its_score(
         and m["version"] not in found.folded.values()
     ]
     assert len(single) >= 6
-    # The joint fit's L2 penalty pulls capabilities slightly toward the middle; with this
-    # zip's ~20 parameters that is up to ~0.4 ECI (on Epoch's real data, median 0.006).
     for m in single:
         assert m["eci"] == pytest.approx(groups[m["group"]], abs=0.5), m["name"]
 
@@ -166,7 +159,6 @@ def test_missing_areas_follow_the_hub_tags() -> None:
 
 def test_only_all_round_variants_get_ranks(synthetic_zip: Path, found: variants.Variants) -> None:
     fit = refit.fit(synthetic_zip, 8, workers=1)
-    # Everything but Delta covers everything; Delta alone is the only coding benchmark.
     tags = {
         "Winogrande": ["Mathematics", "Agent", "World knowledge"],
         "Alpha": ["Mathematics", "Agent", "World knowledge"],
@@ -175,7 +167,6 @@ def test_only_all_round_variants_get_ranks(synthetic_zip: Path, found: variants.
         "Delta": ["Software engineering"],
     }
     scores = {m["version"]: m for m in variants.scores(fit, found, tags)}
-    # Thin has four benchmarks but not Delta, so no coding: shown, not ranked.
     assert scores["thin"]["missing_areas"] == ["Coding"]
     assert scores["thin"]["rank_low"] is None and scores["thin"]["p_first"] is None
     assert scores["model-a"]["missing_areas"] == [] and scores["model-a"]["rank_low"] is not None
@@ -183,8 +174,6 @@ def test_only_all_round_variants_get_ranks(synthetic_zip: Path, found: variants.
     assert all(m["missing_areas"] is None for m in unknown)
 
 
-# Benchmarks behind three variants' scores in the snapshot of 2026-10-29 (benchmark_data.zip
-# a479b336) and the hub's tags for them that day.
 HUB_TAGS = {
     "APEX-Agents": ["Agent"],
     "ARC-AGI": ["Conceptual reasoning"],
@@ -239,7 +228,6 @@ def test_terra_is_not_all_round_today_but_astra_and_sol_are() -> None:
 
 
 def _input(rows: list[tuple[str, str, float]]) -> pd.DataFrame:
-    """A variants' fit input (as `fit_input` returns it) from (version, benchmark, score)."""
     ids = {v: f"m{i}" for i, v in enumerate(dict.fromkeys(v for v, _, _ in rows))}
     return pd.DataFrame(
         [
@@ -261,8 +249,6 @@ def _table(groups: dict[str, list[str]]) -> pd.DataFrame:
     )
 
 
-# GPT-6.1 Sol's versions in the snapshot of 2026-10-29: its coding results are under the
-# medium and xhigh labels, which are never borrowed; its unknown one has only ProofBench.
 SOL = {
     "gpt-6.1-sol_max": [
         "APEX-Agents", "ARC-AGI", "ARC-AGI-2", "Chess Puzzles", "DTBench", "EBR-bench",
@@ -294,11 +280,8 @@ def test_the_top_variant_borrows_unknown_thinking_results_and_counts_them_for_co
     lent = top[top[variants.BORROWED].notna()]
     assert list(lent["benchmark"]) == ["ProofBench"]
     assert set(lent[variants.BORROWED]) == {"gpt-6.1-sol_unknown"}
-    # Lower efforts keep only their own results.
     assert len(data[data["Model"] == "gpt-6.1-sol_xhigh"]) == 2 + 1
-    # ProofBench isn't coding, so Sol (max) stays short of all-round today...
     assert variants.missing_areas(list(top["benchmark"]), SOL_TAGS) == ["Coding"]
-    # ...and would be all-round if its unknown runs included a coding benchmark.
     data, _ = _sol(["ProofBench", "GSO-Bench"])
     top = data[data["Model"] == "gpt-6.1-sol_max"]
     assert variants.missing_areas(list(top["benchmark"]), SOL_TAGS) == []
@@ -319,8 +302,6 @@ def test_a_labelled_score_is_never_replaced_by_a_borrowed_one() -> None:
     out, folded = variants.fold_unrecorded(data, table, {"Old": "New"})
     assert folded == {"m_unknown": "m_max", "m_thinking": "m_max"}
     best = domain.best_scores(out)
-    # Its own A stays; New replaces its own Old, so it isn't borrowed either; the better of
-    # the two unknown runs fills B.
     assert best["m_max"].to_dict() == {"A": 0.2, "B": 0.6, "Old": 0.3}
     assert out.set_index("benchmark").at["B", variants.BORROWED] == "m_thinking"
 
@@ -328,10 +309,10 @@ def test_a_labelled_score_is_never_replaced_by_a_borrowed_one() -> None:
 @pytest.mark.parametrize(
     "versions",
     [
-        ["k_unknown"],  # only an unknown version: it is the model's entry
-        ["k_unknown", "k_32K"],  # a thinking budget ranks below unrecorded thinking
-        ["k_thinking", "k"],  # so does a version without a setting
-        ["k_prounknown", "k_max"],  # pro is a mode of its own, not an effort level
+        ["k_unknown"],
+        ["k_unknown", "k_32K"],
+        ["k_thinking", "k"],
+        ["k_prounknown", "k_max"],
     ],
 )
 def test_an_unknown_variant_that_is_its_models_top_is_unchanged(versions: list[str]) -> None:

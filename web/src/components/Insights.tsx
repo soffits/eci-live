@@ -18,7 +18,6 @@ import { LabLogo, useLabColor } from "./LabLogo";
 import { ModelLink } from "./ModelLink";
 
 const LAB_ROWS = 7;
-/** Segments narrower than this many pixels are left unlabelled; the list below has them. */
 const MIN_LABEL_PX = 44;
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -49,7 +48,6 @@ function ModelLine({ row, value, swatch }: { row: Row; value: ReactNode; swatch?
 
 const percent = (share: number) => `${(share * 100).toFixed(share >= 0.995 ? 0 : 1)}%`;
 
-/** Who leads, honestly: the share of bootstrap draws each variant ranks first in. */
 function WhoIsFirst({ rows }: { rows: Row[] }) {
   const colorOf = useLabColor();
   const { ref, width } = useElementSize();
@@ -58,7 +56,6 @@ function WhoIsFirst({ rows }: { rows: Row[] }) {
     .sort((a, b) => (b.p_first ?? 0) - (a.p_first ?? 0));
   if (contenders.length === 0) return null;
   const rest = Math.max(0, 1 - contenders.reduce((n, r) => n + (r.p_first ?? 0), 0));
-  // A lab's second and third contender get a darker, then lighter, shade of its colour.
   const seen = new Map<string, number>();
   const segmentColors = contenders.map((r) => {
     const repeat = seen.get(r.lab) ?? 0;
@@ -136,7 +133,6 @@ function BestPerLab({ rows, isGeneral }: { rows: Row[]; isGeneral: boolean }) {
   );
 }
 
-/** The side panel next to the leaderboard. Always computed over every ranked variant. */
 export function Insights({ rows, isGeneral }: { rows: Row[]; isGeneral: boolean }) {
   return (
     <Stack gap="xl" className={classes.panel}>

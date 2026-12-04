@@ -65,7 +65,6 @@ function Hash({ value, href }: { value: string; href?: string }) {
   );
 }
 
-/** Plain-language method, provenance of this exact snapshot, and credits. */
 export function About({ snapshot }: { snapshot: Snapshot }) {
   const { input, fit, build } = snapshot;
   return (

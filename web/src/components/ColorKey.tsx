@@ -1,7 +1,6 @@
 import { ColorSwatch, Group, Text } from "@mantine/core";
 import type { KeyEntry } from "../colors";
 
-/** Colour key for the country and access colourings. */
 export function ColorKey({ entries }: { entries: KeyEntry[] }) {
   return (
     <Group gap="xs" className="chrome">

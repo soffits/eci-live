@@ -1,4 +1,3 @@
-/** Round axis ticks: the largest "nice" step giving at least `minTicks` ticks over the span. */
 export function niceTicks(low: number, high: number, minTicks = 4): number[] {
   const steps = [1, 2, 5, 10, 20, 25, 50];
   const span = high - low;

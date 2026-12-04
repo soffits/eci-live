@@ -8,7 +8,6 @@ interface Props {
   onChange: (names: string[]) => void;
 }
 
-/** Search every scored variant and add it to the leaderboard chart. */
 export function ModelPicker({ models, value, onChange }: Props) {
   const byName = new Map(models.map((r) => [r.name, r]));
   return (

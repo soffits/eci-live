@@ -1,11 +1,3 @@
-"""`fit.json`: benchmark parameters and the fit's input, for the views beyond the leaderboard.
-
-The page needs them for the "Interpreting the ECI" curves, custom benchmark selections
-(scored in the browser with the same solver as `domain.py`, per variant) and the training
-compute view. Written from the latest snapshot's central fit, which `detail.build` has just
-checked against the snapshot.
-"""
-
 import json
 
 from eci_live.refit import Fit

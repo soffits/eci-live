@@ -1,7 +1,5 @@
-/* Page-level rules only. Colours and surfaces are CSS variables from theme.ts. */
 @layer mantine, mantine-datatable;
 
-/* Mantine marks the scheme on <html>; native controls and scrollbars should follow it. */
 :root[data-mantine-color-scheme="light"] {
   color-scheme: light;
 }
@@ -21,17 +19,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Interface chrome is not text to copy: no selection highlight on click or drag. Semantic
-   chrome is matched by element; Mantine parts without one get `.chrome` from theme.ts, and
-   Recharts tooltips from their `wrapperStyle`. Content (table cells, code, links, prose)
-   keeps the default. `:where` keeps this at zero specificity. */
 :where(button, label, thead, header, svg, [role="tooltip"], [role="option"], .chrome) {
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* Recharts makes chart layers focusable for keyboard use; a mouse click should not leave a
-   focus ring around the plot. Keyboard focus (focus-visible) keeps its outline. */
 .recharts-wrapper :focus:not(:focus-visible),
 .recharts-wrapper [tabindex="-1"]:focus,
 .recharts-surface:focus:not(:focus-visible) {

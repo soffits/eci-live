@@ -1,13 +1,3 @@
-"""Capability with fixed benchmark parameters: the variant scores and the domain ECIs.
-
-eci-public has no function for this step, so it is written here, following Epoch's method
-page for domain ECIs and the solver its ECI page runs: benchmark difficulty and slope are
-fixed at the general (group-level) fit's, already on the ECI scale, and each model's
-capability alone is refit, by least squares, on its own results. The general index scores
-every model variant this way on all benchmarks; a domain ECI on the domain's benchmarks.
-`web/src/refit.ts` is the same solver for custom selections in the browser.
-"""
-
 from dataclasses import dataclass
 
 import numpy as np
@@ -18,7 +8,7 @@ from eci_live import settings
 from eci_live.refit import Fit
 from eci_live.schema import DomainScore
 
-CLIP = 1e-3  # scores are clipped into [CLIP, 1 - CLIP], as in the general fit
+CLIP = 1e-3
 BOUNDS = (-100.0, 300.0)
 MAX_ITER = 200
 TOL = 1e-9
@@ -34,7 +24,6 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 def _evaluate(
     x: np.ndarray, perf: np.ndarray, edi: np.ndarray, slope: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Squared error, its gradient and Gauss-Newton curvature, per row."""
     s = _sigmoid(slope * (x[:, None] - edi))
     r = perf - s
     d = slope * s * (1 - s)
@@ -44,12 +33,6 @@ def _evaluate(
 def capability(
     perf: np.ndarray, edi: np.ndarray, slope: np.ndarray, start: float | None = None
 ) -> np.ndarray:
-    """Least-squares capability for each row of (rows, benchmarks) arrays.
-
-    Starts from the slope-weighted inverse of the logistic (or `start` if it fits better),
-    then damped Newton steps within BOUNDS; rows that don't converge fall back to a
-    bounded scalar search.
-    """
     p = np.clip(perf, CLIP, 1 - CLIP)
     w = slope * slope
     x = np.clip((w * (edi + np.log(p / (1 - p)) / slope)).sum(1) / w.sum(1), *BOUNDS)
@@ -103,9 +86,6 @@ def capability(
 
 
 def seed_for(index: int) -> int:
-    """Seed of the index-th fixed-parameter scoring (0: the general variant scores, then one
-    per domain preset), derived from BOOTSTRAP_SEED after the general bootstrap's chunk seeds
-    (SeedSequence children don't depend on how many are spawned)."""
     child = np.random.SeedSequence(settings.BOOTSTRAP_SEED).spawn(
         settings.BOOTSTRAP_CHUNKS + index + 1
     )[-1]
@@ -113,19 +93,14 @@ def seed_for(index: int) -> int:
 
 
 def best_scores(data: pd.DataFrame) -> pd.Series:
-    """A fit input as one 0-1 score per (model, benchmark)."""
     scores: pd.Series = data.groupby(["Model", "benchmark"])["performance"].max()
     return scores
 
 
 @dataclass(frozen=True)
 class Scored:
-    """Capabilities refit with the general fit's benchmark parameters held fixed."""
-
-    central: pd.Series  # model -> ECI
-    benchmarks: pd.Series  # model -> how many benchmarks its score rests on
-    # (draws x resamples, models), columns in `central` order. Row d * resamples + r uses
-    # bootstrap draw d for every model, so a row is one joint draw (for rank intervals).
+    central: pd.Series
+    benchmarks: pd.Series
     samples: np.ndarray | None
 
     def interval(self) -> tuple[np.ndarray, np.ndarray] | None:
@@ -139,11 +114,6 @@ class Scored:
 def fixed_fit(
     fit: Fit, scores: pd.Series, benchmarks: list[str] | None, seed: int, resamples: int
 ) -> Scored:
-    """Refit each model's capability alone on its `scores` (best per model and benchmark),
-    using only `benchmarks` (all fitted ones if None). Intervals, when the fit has bootstrap
-    draws: for each draw's difficulty and slope, `resamples` resamples of the model's own
-    results (draws x resamples samples, as Epoch does for its domain ECIs); none if
-    `resamples` is 0."""
     params = fit.edi.set_index("benchmark")
     table = scores.unstack()
     wanted = list(params.index) if benchmarks is None else benchmarks
@@ -183,8 +153,6 @@ def fixed_fit(
 def scores(
     fit: Fit, best: pd.Series, benchmarks: list[str], seed: int, resamples: int
 ) -> list[DomainScore]:
-    """Domain ECI of every model (variant) in `best` with at least one of `benchmarks`, with
-    the CI_LEVEL interval when the fit has bootstrap draws."""
     scored = fixed_fit(fit, best, benchmarks, seed, resamples)
     interval = scored.interval()
     out = [

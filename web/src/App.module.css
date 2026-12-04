@@ -70,14 +70,12 @@
   flex-wrap: wrap;
 }
 
-/* A label beside its control rather than above it. */
 .inline {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-/* The answer: the one panel with a vivid gradient ring and a glow. */
 .hero {
   margin-bottom: 40px;
   border: 2px solid transparent;
@@ -97,7 +95,6 @@
   border-left: 1px solid var(--mantine-color-default-border);
 }
 
-/* Charts: plain cards, quieter than the hero. */
 .card {
   margin-bottom: 40px;
   padding: var(--mantine-spacing-xl);

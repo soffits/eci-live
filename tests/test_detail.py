@@ -1,5 +1,3 @@
-"""Detail export on a small synthetic zip shaped like Epoch's."""
-
 import math
 from pathlib import Path
 
@@ -9,7 +7,7 @@ import pytest
 from eci_live import detail, history, refit, settings, variants
 from eci_live.schema import ModelDetail, Snapshot
 
-THIN = "thin"  # the synthetic zip's model with only four benchmarks (conftest.py)
+THIN = "thin"
 Fitted = tuple[refit.Fit, variants.Variants]
 
 
@@ -78,7 +76,6 @@ def test_each_fit_term_is_one_used_result(details: tuple[Snapshot, dict[str, Mod
 
 def test_unused_results_say_why(details: tuple[Snapshot, dict[str, ModelDetail]]) -> None:
     _, out = details
-    # Each variant's page has only its own results.
     assert [r["benchmark"] for r in out["twin-mini"]["results"]] == ["Alpha"]
     assert [r["used"] for r in out["twin"]["results"] if r["benchmark"] == "Alpha"] == [True]
     beta = [r for r in out["model-a"]["results"] if r["benchmark"] == "Beta"]
@@ -87,7 +84,6 @@ def test_unused_results_say_why(details: tuple[Snapshot, dict[str, ModelDetail]]
 
     old = next(r for r in out["model-a"]["results"] if r["benchmark"] == "Old Bench")
     assert old["reason"] == "Replaced in the fit by New Bench, a newer version of this benchmark."
-    # Model C has only the old version, so it counts.
     assert next(r for r in out["model-c"]["results"] if r["benchmark"] == "Old Bench")["used"]
 
     side = next(r for r in out["model-a"]["results"] if r["benchmark"] == "Side-Quest")
@@ -105,7 +101,6 @@ def test_borrowed_results_are_listed_and_marked_on_the_top_variants_page(
     _, out = details
     assert "fold_unknown" not in out
     rows = {(r["benchmark"], r["borrowed_from"]): r for r in out["fold_max"]["results"]}
-    # Every result of the folded version is listed, marked with the version that ran it.
     assert set(rows) == {
         ("Winogrande", None),
         ("Alpha", None),
@@ -135,7 +130,6 @@ def test_model_facts_and_thin_evidence(details: tuple[Snapshot, dict[str, ModelD
     assert len(out[THIN]["fit"]) == 4
     a = out["model-a"]
     assert (a["organization"], a["country"], a["training_compute_flop"]) == ("Lab", "Nowhere", 1e25)
-    # twin-mini records no organization; its group's other version does.
     assert out["twin-mini"]["organization"] == "Lab"
     assert (a["name"], a["version"]) == ("Model A (max)", "model-a")
     assert a["history"][0]["eci"] == next(

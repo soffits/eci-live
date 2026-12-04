@@ -113,7 +113,6 @@ def test_history_round_trip_and_site_data(tmp_path: Path) -> None:
 
 def test_folded_versions_old_pages_redirect_to_their_top_variant() -> None:
     snap = snapshot("2026-10-29T05:00:00Z", "bbbb0000", [model("a_max", 151.0)])
-    # A folded version whose top variant isn't published has no page to land on.
     snap["folded"] = {"a_unknown": "a_max", "z_unknown": "z_max"}
     site = history.site_data([snap])
     assert site["slugs"] == {"a_max": "a-max"}
@@ -123,7 +122,6 @@ def test_folded_versions_old_pages_redirect_to_their_top_variant() -> None:
 def test_snapshots_of_an_older_schema_are_not_variant_history() -> None:
     groups = snapshot("2026-10-28T05:00:00Z", "aaaa0000", [model("A", 150.0)], schema=1)
     new = snapshot("2026-10-28T06:00:00Z", "aaaa0000", [model("a_max", 151.0)])
-    # The same input as a group-level snapshot still needs a variant snapshot.
     assert not history.has_input([groups], "aaaa0000")
     assert history.has_input([groups, new], "aaaa0000")
     site = history.site_data([groups, new])

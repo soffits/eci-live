@@ -1,5 +1,3 @@
-"""Shared fixtures: a small synthetic zip shaped like Epoch's."""
-
 import math
 import zipfile
 from pathlib import Path
@@ -8,7 +6,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-# Benchmarks in the index: (name, difficulty, discriminability, random baseline).
 BENCHMARKS = [
     ("Winogrande", -1.0, 1.0, 0.5),
     ("Alpha", -0.5, 1.4, 0.0),
@@ -18,7 +15,6 @@ BENCHMARKS = [
     ("Old Bench", 0.2, 1.3, 0.0),
     ("New Bench", 0.4, 1.3, 0.0),
 ]
-# Model group -> latent capability. Epoch's anchors must be present.
 MODELS = {
     "Claude 3.5 Sonnet": -0.5,
     "GPT-5": 0.8,
@@ -29,7 +25,7 @@ MODELS = {
     "Model E": -0.2,
     "Twin": 0.9,
 }
-THIN = "Thin"  # only four benchmarks, the fit's minimum
+THIN = "Thin"
 
 
 def _score(
@@ -51,7 +47,6 @@ def synthetic_zip(tmp_path_factory: pytest.TempPathFactory) -> Path:
     for group, capability in {**MODELS, THIN: 0.1}.items():
         benches = BENCHMARKS[:4] if group == THIN else BENCHMARKS
         for name, difficulty, slope, baseline in benches:
-            # Only some models have the old benchmark; Model A has both old and new.
             if name == "Old Bench" and group not in ("Model A", "Model C", "Model E"):
                 continue
             if name == "New Bench" and group in ("Model C", "Model E"):
@@ -65,11 +60,7 @@ def synthetic_zip(tmp_path_factory: pytest.TempPathFactory) -> Path:
                     "Log viewer": "https://logs/x",
                 }
             )
-    # Twin has a second version (its own variant) that does worse on Alpha: the group fit
-    # keeps the best.
     rows["Alpha"].append({"Model version": "twin-mini", "Alpha": 0.05, "stderr": 0.02})
-    # Fold: a top-effort variant and one at an unrecorded thinking setting, which has a
-    # better Alpha (the top variant keeps its own) and the only Delta (borrowed).
     for name, version, score in [
         ("Winogrande", "fold_max", 0.8),
         ("Alpha", "fold_max", 0.5),
@@ -79,7 +70,6 @@ def synthetic_zip(tmp_path_factory: pytest.TempPathFactory) -> Path:
         ("Delta", "fold_unknown", 0.3),
     ]:
         rows[name].append({"Model version": version, name: score, "stderr": 0.02})
-    # A repeated, lower run of the same version: its score keeps the best result.
     rows["Beta"].append({"Model version": "model-a", "Beta": 0.26, "stderr": 0.02})
     metadata = pd.DataFrame(
         [
@@ -131,7 +121,6 @@ def synthetic_zip(tmp_path_factory: pytest.TempPathFactory) -> Path:
         zf.writestr("model_metadata.csv", model_table.to_csv(index=False))
         for name, *_ in BENCHMARKS:
             zf.writestr(f"{_version(name)}.csv", pd.DataFrame(rows[name]).to_csv(index=False))
-        # A file the metadata doesn't reference: matched to "Side-Quest" by name.
         zf.writestr(
             "side_quest_external.csv",
             pd.DataFrame(

@@ -1,9 +1,5 @@
 import type { Row } from "./data";
 
-/**
- * The chart's rows: the top models plus any variants the user picked that aren't already
- * among them, best first. `added` names the picked rows the chart wouldn't otherwise show.
- */
 export function withPicked(
   top: Row[],
   all: Row[],

@@ -7,12 +7,9 @@ interface Props {
   labs: string[];
   selected: string[];
   onToggle: (labs: string[]) => void;
-  /** One scrolling row instead of wrapping, for phones. */
   scroll?: boolean;
 }
 
-/** Colour key for the lab colours, one chip per colour drawn; a chip toggles its labs in
- * the shared lab filter. */
 export function LabLegend({ labs, selected, onToggle, scroll = false }: Props) {
   const colorOf = useLabColor();
   const chips = (

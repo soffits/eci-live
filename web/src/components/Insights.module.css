@@ -16,7 +16,6 @@
   color: var(--mantine-color-dimmed);
 }
 
-/* Name left, value right; a long name wraps under itself instead of being cut. */
 .line {
   display: flex;
   align-items: baseline;

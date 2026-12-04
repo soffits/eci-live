@@ -83,7 +83,6 @@ function Controls({ value, onChange, labs, bounds, stacked }: Props & { stacked:
   );
 }
 
-/** Filters shared by the leaderboard, timeline and table: inline on wide screens, a sheet on phones. */
 export function FilterBar(props: Props) {
   const narrow = useMediaQuery("(max-width: 48em)") ?? false;
   const [opened, { open, close }] = useDisclosure(false);

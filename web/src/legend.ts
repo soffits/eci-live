@@ -2,16 +2,9 @@ export interface LegendEntry {
   label: string;
   color: string;
   labs: string[];
-  /** The catch-all entry for labs drawn in the shared fallback colour. */
   other: boolean;
 }
 
-/**
- * One legend entry per colour actually drawn, so every lab's dots have exactly one entry
- * of the same colour. Labs on the shared fallback colour become one "Other labs" entry,
- * placed last; labs that share a colour of their own (Google DeepMind and Google) share an
- * entry named after the first. `labs` come in display order.
- */
 export function legendEntries(
   labs: string[],
   colorOf: (lab: string) => string,

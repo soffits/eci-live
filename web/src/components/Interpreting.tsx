@@ -9,7 +9,6 @@ const MAX_PICKED = 5;
 const COLORS = ["violet", "teal", "orange", "blue", "pink"].map(
   (c) => `var(--mantine-color-${c}-filled)`,
 );
-/** Benchmarks need this many results to be a default pick. */
 const MIN_RESULTS = 30;
 
 interface Dot {
@@ -19,7 +18,6 @@ interface Dot {
   benchmark: string;
 }
 
-/** Three well-populated benchmarks spread over the difficulty range. */
 export function defaultBenchmarks(fit: FitData): string[] {
   const counts = new Map<number, number>();
   for (const [, b] of fit.results) counts.set(b, (counts.get(b) ?? 0) + 1);
@@ -45,10 +43,6 @@ function DotTooltip({ active, payload }: { active?: boolean; payload?: { payload
   );
 }
 
-/**
- * Per benchmark, the fitted curve of expected score against ECI, with every variant's actual
- * result behind it: what an ECI value means in concrete benchmark terms.
- */
 export function Interpreting({
   fit,
   rows,

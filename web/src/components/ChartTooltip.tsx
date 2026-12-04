@@ -5,7 +5,6 @@ import { formatCi, formatDate, formatPercent, formatRange } from "../format";
 import { LabLogo } from "./LabLogo";
 import { ModelBadges } from "./ModelBadges";
 
-/** Tooltip body shared by both charts; Recharts passes the hovered datum(s). */
 export function ChartTooltip({
   active,
   payload,

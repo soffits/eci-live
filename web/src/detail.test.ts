@@ -13,8 +13,6 @@ import {
   splitResults,
 } from "./detail.ts";
 
-// Rows exported by the pipeline (models/gpt-6-astra.json, models/beam-1-0.json) for the
-// snapshot of 2026-10-29, with the published ECIs 168.89 and 150.17.
 const ASTRA = 168.89;
 const ASTRA_FIT = [
   {
@@ -99,7 +97,6 @@ test("training compute reads as a power of ten", () => {
 });
 
 test("pull is the difference of the rounded percentages", () => {
-  // EBR-bench: 76% actual, 71% predicted (0.7619 - 0.7064 would round to 6).
   assert.equal(pullPoints(0.7619, 0.7064), 5);
   assert.equal(pullPoints(0.5, 0.5), 0);
 });

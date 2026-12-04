@@ -14,7 +14,6 @@
   flex: none;
 }
 
-/* Ranks and "=1" share one box, so they line up on the right. */
 .rank {
   position: relative;
   box-sizing: border-box;
@@ -28,8 +27,6 @@
   text-align: right;
 }
 
-/* The tie band already groups tied rows; the rank only changes colour, so every rank shares
-   one right edge. */
 .rank[data-tied] {
   color: var(--eci-tie-text);
 }

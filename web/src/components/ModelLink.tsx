@@ -2,7 +2,6 @@ import { Anchor, type AnchorProps } from "@mantine/core";
 import { createContext, type MouseEvent, type ReactNode, use } from "react";
 
 export interface ModelNav {
-  /** The detail page URL of a model, or null when it has none. */
   hrefOf: (name: string) => string | null;
   open: (name: string) => void;
 }
@@ -13,8 +12,6 @@ export function useModelNav(): ModelNav {
   return use(ModelNavContext);
 }
 
-/** A model's name linking to its detail page. A plain click stays in the app; modified
- * clicks (new tab, new window) follow the real link. */
 export function ModelLink({
   name,
   children,

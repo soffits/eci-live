@@ -1,9 +1,4 @@
-// The domain-ECI solver for custom benchmark selections, the same as the pipeline's
-// `src/eci_live/domain.py` (Epoch's domain-specific method): benchmark difficulty and slope
-// stay at the general fit's, and only the model's capability is refit by least squares.
-
 export interface Term {
-  /** The 0-1 score the fit sees. */
   perf: number;
   edi: number;
   slope: number;
@@ -34,7 +29,6 @@ function evaluate(x: number, terms: Term[]): { loss: number; grad: number; hess:
   return { loss, grad, hess };
 }
 
-/** Bounded golden-section search, the fallback when Newton steps stall. */
 function golden(f: (x: number) => number): number {
   const ratio = (Math.sqrt(5) - 1) / 2;
   let [a, b] = BOUNDS;
@@ -49,7 +43,6 @@ function golden(f: (x: number) => number): number {
   return (a + b) / 2;
 }
 
-/** A model's capability on the ECI scale from its results on the chosen benchmarks. */
 export function capability(input: Term[]): number | null {
   if (input.length === 0) return null;
   const terms = input.map((t) => ({ ...t, perf: Math.min(1 - CLIP, Math.max(CLIP, t.perf)) }));

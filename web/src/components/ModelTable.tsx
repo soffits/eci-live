@@ -38,8 +38,6 @@ function Delta({ value }: { value: number | null }) {
   );
 }
 
-/** The 90% interval on a shared scale: Progress sections for the gap, the interval up to
- * the estimate, a tick at the estimate, and the rest of the interval. */
 function CiCapsule({ row, scale }: { row: Row; scale: (v: number) => number }) {
   const color = useLabColor()(row.lab);
   const low = scale(row.ci_low ?? row.eci);
@@ -72,8 +70,6 @@ function SortIcon({ path }: { path: string }) {
   );
 }
 
-/** Every scored variant, provisional ones included but unranked: searchable, sortable,
- * paginated. */
 export function ModelTable({
   rows,
   hasPrevious,
@@ -106,8 +102,6 @@ export function ModelTable({
   const current = Math.min(page, lastPage);
   const records = sorted.slice((current - 1) * TABLE_PAGE_SIZE, current * TABLE_PAGE_SIZE);
 
-  // One scale per page, so intervals stay readable and comparable within what is shown; a
-  // little room at both ends so no bar looks clamped.
   const lows = records.map((r) => r.ci_low ?? r.eci);
   const highs = records.map((r) => r.ci_high ?? r.eci);
   const pad = (Math.max(...highs) - Math.min(...lows)) * 0.04 || 1;
@@ -283,7 +277,6 @@ export function ModelTable({
             accessor: "weights",
             title: "Weights",
             sortable: true,
-            // The last column takes the spare width, so the others hug their content.
             width: "100%",
             noWrap: true,
             visibleMediaQuery: "(min-width: 48em)",

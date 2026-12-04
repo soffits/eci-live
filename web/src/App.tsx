@@ -55,8 +55,6 @@ import { defaultVariants, preferred, siblings } from "./variants";
 
 type TopView = "current" | "all";
 
-// The detail page of a model is `?m=<slug>`: it survives a refresh on GitHub Pages and can
-// be shared, and each visit is a history entry so Back returns to the list.
 const detailParam = parseAsString.withOptions({ history: "push", scroll: true });
 const detailUrl = createSerializer({ m: parseAsString });
 const TOP_VIEWS: { value: TopView; label: string }[] = [
@@ -68,11 +66,9 @@ const VIEWS: { value: View; label: string; short: string }[] = [
   { value: "compute", label: "Score vs training compute", short: "Compute" },
   { value: "domain", label: "Domain vs general", short: "Domain" },
 ];
-// What the page shows, in the URL so a view can be shared. Defaults are left out of it.
 const viewParams = {
   preset: parseAsStringLiteral(PRESET_IDS).withDefault("general"),
   bench: parseAsNativeArrayOf(parseAsString),
-  // Unset means the selection's default (presets.defaultMinBenchmarks).
   min: parseAsInteger,
   view: parseAsStringLiteral(VIEWS.map((v) => v.value)).withDefault("time"),
   color: parseAsStringLiteral(COLOR_BY.map((c) => c.value)).withDefault("lab"),
@@ -110,7 +106,6 @@ const SCHEME_LABEL = {
 };
 const SCHEME_ICON = { auto: "◐", light: "☀", dark: "☾" };
 
-/** Cycles device (auto), light and dark; auto is the default and follows the system setting. */
 function ThemeToggle() {
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const next = SCHEMES[(SCHEMES.indexOf(colorScheme) + 1) % SCHEMES.length] ?? "auto";
@@ -128,8 +123,6 @@ function ThemeToggle() {
   );
 }
 
-/** A thin band of lab colours, each as wide as the lab's share of scored models; labs on the
- * shared grey are one segment, at the end. */
 function Spectrum({ labs }: { labs: [string, number][] }) {
   const colorOf = useLabColor();
   const widths = new Map<string, number>();
@@ -168,7 +161,6 @@ export function App({
     () => applyPreset(general, site, fit, selection),
     [general, site, fit, selection],
   );
-  // Domain vs general needs a domain; with General selected it shows Software engineering.
   const domainPreset = useMemo(
     () =>
       selection.preset === "general"
@@ -191,15 +183,10 @@ export function App({
   const [filters, setFilters] = useState<Filters>({ weights: "all", labs: [], months: bounds });
   const rows = useMemo(() => applyFilters(all, filters, bounds), [all, filters, bounds]);
   const ranked = useMemo(() => all.filter((r) => r.rank !== null), [all]);
-  // One variant per model: its highest reasoning effort with enough evidence (variants.ts).
   const defaults = useMemo(() => defaultVariants(rows), [rows]);
   const [topView, setTopView] = useState<TopView>("current");
-  // The current line-up is decided by release, not by evidence: a lab's newest model stands for
-  // its line even before it qualifies (drawn provisional, unranked), instead of the line
-  // falling back to the previous generation.
   const lineup = useMemo(() => defaultVariants(rows, true), [rows]);
   const current = useMemo(() => currentGeneration(lineup.rows).filter(showsByDefault), [lineup]);
-  // Variants the user added to the chart, kept in the URL (?model=<version>) for sharing.
   const [pickedVersions, setPickedVersions] = useQueryState(
     "model",
     parseAsNativeArrayOf(parseAsString),
@@ -215,13 +202,10 @@ export function App({
   const colorBy: ColorBy = params.color;
   const colorOf = (r: Row) => (colorBy === "lab" ? labColor(r.lab) : groupColor(r, colorBy));
   const pickedKnown = picked.filter((name) => known.has(name));
-  // The explore views draw what the leaderboard does: each model's default variant, plus
-  // any the user added.
   const viewSource =
     params.view === "domain" ? applyFilters(domainPreset.rows, filters, bounds) : rows;
   const viewRows = withPicked(defaultVariants(viewSource).rows, viewSource, pickedKnown).rows;
   const curves = params.curve.length > 0 ? params.curve : fit ? defaultBenchmarks(fit) : [];
-  // A legend chip may stand for several labs: all on, or all off when they already are.
   const toggleLabs = (group: string[]) =>
     setFilters((f) => {
       const on = group.every((lab) => f.labs.includes(lab));
@@ -230,8 +214,6 @@ export function App({
     });
 
   const [slug, setSlug] = useQueryState("m", detailParam);
-  // An unrecorded-thinking version folded into its model's top variant has no page of its
-  // own any more; an old link to it lands on the top variant's page.
   const redirect = slug === null ? undefined : site.redirects[slug];
   useEffect(() => {
     if (redirect) void setSlug(redirect, { history: "replace" });
@@ -240,7 +222,6 @@ export function App({
     () => new Map(Object.entries(site.slugs).map(([version, s]) => [s, version])),
     [site.slugs],
   );
-  // Detail pages show the General (all-round) board at its default minimum.
   const board = useMemo(
     () =>
       applyPreset(general, site, fit, {
@@ -266,7 +247,6 @@ export function App({
 
   const { latest } = site;
   const isGeneral = params.preset === "general";
-  // Δ only earns its column when some score moved since the previous snapshot.
   const hasPrevious =
     isGeneral && general.some((r) => r.delta !== null && Math.abs(r.delta) >= 0.05);
   const top = (topView === "current" ? current : defaults.rows).slice(0, TOP_N);
@@ -330,7 +310,6 @@ export function App({
                 value={selection}
                 onChange={(next) =>
                   void setParams({
-                    // A new selection starts from its own default minimum.
                     ...(next.preset !== undefined && { preset: next.preset, min: null }),
                     ...(next.custom !== undefined && { bench: next.custom }),
                     ...(next.minBenchmarks !== undefined && { min: next.minBenchmarks }),

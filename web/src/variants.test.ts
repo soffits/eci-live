@@ -4,7 +4,6 @@ import type { Row } from "./data.ts";
 import { row } from "./testRows.ts";
 import { defaultVariants, siblings } from "./variants.ts";
 
-// Effort ranks as the pipeline writes them (src/eci_live/variants.py).
 const EFFORT = {
   none: 0,
   unrecorded: 1,
@@ -64,7 +63,6 @@ test("pro is passed over unless it is the model's only ranked variant", () => {
   const high = variant("Astra (high)", 170, "high", 7);
   assert.deepEqual(names([pro, high]), ["Astra (high)"]);
   assert.deepEqual(names([pro, variant("Astra (low)", 150, "low", 2)]), ["Astra (pro, max)"]);
-  // A thin pro sibling isn't reported as skipped for a non-pro pick.
   assert.equal(defaultVariants([variant("P", 175, "max", 2, { pro: true }), high]).skipped.size, 0);
 });
 

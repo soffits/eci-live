@@ -1,5 +1,3 @@
-"""Where a snapshot came from: pinned fitting code, repository commit, CI run."""
-
 import json
 import os
 import subprocess
@@ -11,7 +9,6 @@ from eci_live.schema import BuildInfo
 
 
 def eci_public_commit() -> str:
-    """The exact eci-public commit installed, from its PEP 610 install record."""
     record = distribution("eci").read_text("direct_url.json")
     if record is None:
         raise RuntimeError("eci is not installed from a pinned git commit")
@@ -33,7 +30,6 @@ def build_info() -> BuildInfo:
 
 
 def archive_url(snapshot_id: str, asset: str = settings.ARCHIVE_ASSET) -> str | None:
-    """Release asset the CI run attaches an input to (None outside CI)."""
     server, repo = _github("SERVER_URL"), _github("REPOSITORY")
     if not (server and repo):
         return None
@@ -41,7 +37,6 @@ def archive_url(snapshot_id: str, asset: str = settings.ARCHIVE_ASSET) -> str | 
 
 
 def write_output(name: str, value: str) -> None:
-    """Expose a step output when running in GitHub Actions."""
     if path := _github("OUTPUT"):
         with Path(path).open("a") as f:
             f.write(f"{name}={value}\n")
