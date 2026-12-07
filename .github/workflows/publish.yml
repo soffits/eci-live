@@ -36,7 +36,7 @@ jobs:
             git worktree add --orphan -b data history
           fi
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Fit the index and score every variant
         id: refit
